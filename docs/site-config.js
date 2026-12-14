@@ -171,6 +171,16 @@ window.LAB_PAGE_METADATA = {
       "description": "News from Hirauchi Laboratory, Shizuoka University: journal publications, conference presentations, research grants, and laboratory activities."
     }
   },
+  "fieldwork": {
+    "ja": {
+      "title": "フィールド | 静岡大学 平内研究室",
+      "description": "静岡大学・平内研究室の野外地質調査記録。長崎県の野母変成岩類・西彼杵変成岩類の調査を、露頭観察や試料採取の写真とともに紹介します。"
+    },
+    "en": {
+      "title": "Fieldwork | Hirauchi Laboratory — Shizuoka University",
+      "description": "Fieldwork records from Hirauchi Laboratory, Shizuoka University, including geological observations and photographs from Nagasaki, Japan."
+    }
+  },
   "contact": {
     "ja": {
       "title": "連絡先 | 静岡大学 平内研究室",
