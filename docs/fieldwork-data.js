@@ -21,7 +21,7 @@ window.LAB_FIELDWORK = {
       },
       "description": {
         "ja": "2026年12月5日から11日にかけて、長崎変成岩類（野母変成岩類および西彼杵変成岩類）を対象とした野外地質調査を実施しました。西彼杵変成岩類の雪浦では蛇紋岩中に発達する炭酸塩脈の発達様式を調べ、三重海岸では片状蛇紋岩中に発達する変形構造を観察しました。また、野母半島では過去のスラブ–マントル境界に発達するテクトニックメランジュを観察しました。",
-        "en": "From December 5 to 11, 2026, we conducted geological fieldwork on the Nagasaki metamorphic rocks, including the Nomo and Nishisonogi metamorphic rocks. At Yukiura, within the Nishisonogi metamorphic rocks, we examined the mode of occurrence of carbonate veins in serpentinite. Along the Mie coast, we observed deformation structures in foliated serpentinite. On the Nomo Peninsula, we observed tectonic mélange developed along a former slab–mantle boundary."
+        "en": "From December 5 to 11, 2026, we conducted geological fieldwork on the Nagasaki metamorphic rocks, including the Nomo and Nishisonogi metamorphic rocks. At Yukinoura, within the Nishisonogi metamorphic rocks, we examined the mode of occurrence of carbonate veins in serpentinite. Along the Mie coast, we observed deformation structures in foliated serpentinite. On the Nomo Peninsula, we observed tectonic mélange developed along a former slab–mantle boundary."
       },
       "photos": [
         {
@@ -33,11 +33,11 @@ window.LAB_FIELDWORK = {
           "mobilePosition": "85% 50%",
           "alt": {
             "ja": "雪浦：炭酸塩化した蛇紋岩と泥質片岩の境界",
-            "en": "Yukiura: contact between carbonated serpentinite and pelitic schist"
+            "en": "Yukinoura: contact between carbonated serpentinite and pelitic schist"
           },
           "caption": {
             "ja": "雪浦：炭酸塩化した蛇紋岩と泥質片岩の境界",
-            "en": "Yukiura: contact between carbonated serpentinite and pelitic schist"
+            "en": "Yukinoura: contact between carbonated serpentinite and pelitic schist"
           }
         },
         {
@@ -49,11 +49,11 @@ window.LAB_FIELDWORK = {
           "mobilePosition": "25% 50%",
           "alt": {
             "ja": "雪浦：炭酸塩化した蛇紋岩",
-            "en": "Yukiura: carbonated serpentinite"
+            "en": "Yukinoura: carbonated serpentinite"
           },
           "caption": {
             "ja": "雪浦：炭酸塩化した蛇紋岩",
-            "en": "Yukiura: carbonated serpentinite"
+            "en": "Yukinoura: carbonated serpentinite"
           }
         },
         {
@@ -65,11 +65,11 @@ window.LAB_FIELDWORK = {
           "mobilePosition": "52% 82%",
           "alt": {
             "ja": "雪浦：炭酸塩化した蛇紋岩の試料採取",
-            "en": "Yukiura: sampling of carbonated serpentinite"
+            "en": "Yukinoura: sampling of carbonated serpentinite"
           },
           "caption": {
             "ja": "雪浦：炭酸塩化した蛇紋岩の試料採取",
-            "en": "Yukiura: sampling of carbonated serpentinite"
+            "en": "Yukinoura: sampling of carbonated serpentinite"
           }
         },
         {
