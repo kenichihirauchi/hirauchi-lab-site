@@ -12,11 +12,11 @@ const languageUrl=language=>{
   const params=new URLSearchParams(location.search);params.set('lang',language);
   return (page==='home'?'index':page)+'.html?'+params+location.hash;
 };
-const menu=['Home','Research','Members','Publications','News','Contact'];
+const menu=['Home','Research','Members','Fieldwork','Publications','News','Contact'];
 const dateString=s=>{const[y,m,d]=s.split('-');return t(`${y}.${m}.${d}`,new Date(`${s}T12:00:00`).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}))};
 function nav(){
   const active=page==='profile'?'members':page;
-  const japaneseMenu={Home:'ホーム',Research:'研究内容',Members:'メンバー',Publications:'論文・出版物',News:'お知らせ',Contact:'連絡先'};
+  const japaneseMenu={Home:'ホーム',Research:'研究内容',Members:'メンバー',Fieldwork:'フィールド',Publications:'論文・出版物',News:'お知らせ',Contact:'連絡先'};
   return `<a class="skip-link" href="#main">${t('本文に移動','Skip to content')}</a>
   <header class="site-header">
     <div class="site-container header-inner">
@@ -43,11 +43,11 @@ function footer(){
   </div></footer>`;
 }
 function pageHead(title,desc=''){
-  const japanese={Research:'研究内容',Members:'メンバー',Profile:'プロフィール',Publications:'論文・出版物',News:'お知らせ',Contact:'連絡先'}[title];
+  const japanese={Research:'研究内容',Members:'メンバー',Fieldwork:'フィールド',Profile:'プロフィール',Publications:'論文・出版物',News:'お知らせ',Contact:'連絡先'}[title];
   return `<div class="page-head"><div class="site-container"><div class="eyebrow">HIRAUCHI LABORATORY</div><h1 lang="${lang}">${t(japanese,title)}</h1>${desc?`<p class="page-intro">${desc}</p>`:''}</div></div>`;
 }
 function newsRow(n){
-  const categories={Conference:t('学会発表','Conference'),Publication:t('論文掲載','Publication'),Grant:t('研究費','Grant')};
+  const categories={Conference:t('学会発表','Conference'),Publication:t('論文掲載','Publication'),Grant:t('研究費','Grant'),Fieldwork:t('フィールド','Fieldwork')};
   return `<li class="news-item"><a class="news-link" href="${pUrl('news','#'+n.id)}"><time datetime="${n.date}">${n.date.replaceAll('-','.')}</time><span class="news-category">${categories[n.type]||esc(n.type)}</span><span class="news-row-title">${esc(n.title[lang])}</span><span class="news-arrow" aria-hidden="true">↗</span></a></li>`;
 }
 function home(){
@@ -80,6 +80,17 @@ function home(){
       </div>
     </section>
   </main>`;
+}
+function fieldworkFigure(record,recordIndex){
+  const photos=record.photos,initial=Math.min(window.LAB_FIELDWORK_GALLERIES?.index(record.id)||0,photos.length-1),multiple=photos.length>1;
+  const sizes='(max-width:700px) 650px, (max-width:1328px) calc(100vw - 64px), 1240px';
+  const images=photos.map((photo,i)=>`<img class="home-slide${i===initial?' is-active':''}" aria-hidden="${i!==initial}" ${i===initial?'src':'data-src'}="${esc(photo.src)}"${photo.srcset?` ${i===initial?'srcset':'data-srcset'}="${esc(photo.srcset)}" sizes="${sizes}"`:''} style="--photo-position:${esc(photo.position||'center')};--photo-position-mobile:${esc(photo.mobilePosition||photo.position||'center')}" width="${esc(photo.width)}" height="${esc(photo.height)}" alt="${esc(photo.alt[lang])}" decoding="async"${i===initial?` loading="${recordIndex===0?'eager':'lazy'}"${recordIndex===0?' fetchpriority="high"':''}`:''}>`).join('');
+  const controls=multiple?`<div class="slideshow-controls" role="group" aria-label="${t('調査写真の操作','Fieldwork photo controls')}"><div class="slideshow-dots">${photos.map((photo,i)=>`<button type="button" class="slideshow-dot" aria-pressed="${i===initial}" aria-label="${esc(t(`写真${i+1}を表示：${photo.caption.ja}`,`Show photo ${i+1}: ${photo.caption.en}`))}"><span aria-hidden="true"></span></button>`).join('')}</div><button type="button" class="slideshow-toggle"><span class="slideshow-toggle-icon" aria-hidden="true">Ⅱ</span><span class="slideshow-toggle-label">${t('一時停止','Pause')}</span></button></div><span class="slideshow-status" role="status" aria-live="polite"></span>`:'';
+  return `<figure class="hero-slideshow fieldwork-slideshow" data-fieldwork-slideshow="${esc(record.id)}" role="group" aria-roledescription="${t('スライドショー','slideshow')}" aria-label="${esc(record.title[lang])}"><div class="photo-frame">${images}</div><figcaption class="photo-caption slideshow-caption"><span class="photo-kind" data-slide-kind>${String(initial+1).padStart(2,'0')} / ${String(photos.length).padStart(2,'0')}</span><span class="photo-description" data-slide-caption>${esc(photos[initial].caption[lang])}</span>${controls}</figcaption></figure>`;
+}
+function fieldwork(){
+  const records=[...(window.LAB_FIELDWORK?.records||[])].sort((a,b)=>b.endDate.localeCompare(a.endDate)||b.startDate.localeCompare(a.startDate));
+  return `<main id="main" class="main-area">${pageHead('Fieldwork')}<div class="site-container fieldwork-records">${records.map((record,i)=>`<article class="fieldwork-record" id="${esc(record.id)}" aria-labelledby="${esc(record.id)}-title"><div class="fieldwork-record-header"><p class="fieldwork-period">${esc(record.period[lang])}</p><h2 id="${esc(record.id)}-title" lang="${lang}">${esc(record.title[lang])}</h2><p class="fieldwork-description" lang="${lang}">${esc(record.description[lang])}</p></div>${fieldworkFigure(record,i)}</article>`).join('')}</div></main>`;
 }
 function researchBody(r,theme){
   if(lang!=='ja')return `<div class="research-paras" lang="${lang}">${r[lang].map(s=>`<p>${s}</p>`).join('')}</div>`;
@@ -123,9 +134,13 @@ function profile(){const d=data.profile;const education=d.education.map(e=>cvEnt
 function authorHTML(authorStr){let parts=authorStr.split(';').map(a=>a.trim());let jp=parts.every(a=>/[\u3400-\u9fff]/.test(a));let joined=parts.map((s,i)=>{const n=esc(s).replace(/Hirauchi, K\.-i\./g,'<strong>Hirauchi, K.-i.</strong>').replace(/平内健一/g,'<strong>平内健一</strong>');if(jp)return n; if(i===0)return n;return (i===parts.length-1?' and ':', ')+n}).join(jp?'・':'');return joined}
 function pubHTML(pub){return `<p class="pub-item"><span class="pub-authors">${authorHTML(pub.authors)}</span> (${pub.year}). <span class="pub-title">${esc(pub.title)}.</span> <span class="pub-journal">${esc(pub.journal)}</span>${pub.details?`, ${esc(pub.details)}.`:'.'} ${pub.doi?`<a class="doi-link" href="https://doi.org/${encodeURI(pub.doi)}" target="_blank" rel="noopener" aria-label="Open DOI for ${esc(pub.title)}">DOI ↗</a>`:''}</p>`}
 function publications(){const grouped={};pubs.forEach(p=>(grouped[p.year]??=[]).push(p));let pubList=Object.keys(grouped).sort((a,b)=>Number(b)-Number(a)).map(y=>`<div class="pub-year"><h3>${y}</h3><div>${grouped[y].map(pubHTML).join('')}</div></div>`).join('');let extra='';if(lang==='ja'){for(let [key,title] of [['papers','その他の論文'],['chapter','著書・分担執筆'],['reports','報告書など']]){extra+=`<section class="pub-section"><h2>${title}</h2><div class="other-pub-list">${others[key].map(pubHTML).join('')}</div></section>`}}return `<main id="main" class="main-area">${pageHead('Publications')}<div class="site-container"><div class="pubs-top-note">${t('査読付き論文38編を新しい順に掲載しています。各論文のDOIから出版社のページに移動できます。','38 peer-reviewed journal articles, listed by year in reverse chronological order. Follow DOI links to the publishers’ pages.')}</div><section class="pub-section"><h2>${t('査読付き論文','Peer-reviewed Journal Articles')}</h2>${pubList}</section>${extra}</div></main>`}
-function news(){return `<main id="main" class="main-area">${pageHead('News',t('論文掲載、学会発表、研究費などの最新情報。','Publications, conference presentations, grants, and other updates from the lab.'))}<div class="site-container full-news">${data.news.map(n=>`<article class="news-article" id="${n.id}"><div><time datetime="${n.date}">${dateString(n.date)}</time><div class="news-tags">${n.type}</div></div><div><h2>${n.title[lang]}</h2>${n.paragraphs[lang].map(s=>`<p>${s}</p>`).join('')}<a class="detail-link" href="${n.url}" rel="noopener" target="_blank">${n.link[lang]} ↗</a></div></article>`).join('')}</div></main>`}
+function newsDetailLink(n){
+  const href=n.page?pUrl(n.page,n.anchor||''):n.url;
+  return `<a class="detail-link" href="${esc(href)}"${n.page?'':' rel="noopener" target="_blank"'}>${esc(n.link[lang])} ↗</a>`;
+}
+function news(){return `<main id="main" class="main-area">${pageHead('News',t('論文掲載、学会発表、研究費などの最新情報。','Publications, conference presentations, grants, and other updates from the lab.'))}<div class="site-container full-news">${data.news.map(n=>`<article class="news-article" id="${n.id}"><div><time datetime="${n.date}">${dateString(n.date)}</time><div class="news-tags">${n.type}</div></div><div><h2>${n.title[lang]}</h2>${n.paragraphs[lang].map(s=>`<p>${s}</p>`).join('')}${newsDetailLink(n)}</div></article>`).join('')}</div></main>`}
 function contact(){return `<main id="main" class="main-area">${pageHead('Contact')}<div class="site-container contact-layout"><div><h2>${t('平内研究室','Hirauchi Laboratory')}</h2><div class="contact-details"><div class="contact-row"><span class="contact-label">${t('所属','Affiliation')}</span>${t('静岡大学 理学部 地球科学科','Department of Geosciences, Faculty of Science, Shizuoka University')}</div><div class="contact-row"><span class="contact-label">${t('所在地','Address')}</span>${t('〒422-8529<br>静岡県静岡市駿河区大谷836','836 Ohya, Suruga-ku, Shizuoka 422-8529, Japan')}</div><div class="contact-row"><span class="contact-label">Phone / Fax</span>Phone: ${t('054-238-4735','+81-54-238-4735')}<br>Fax: ${t('054-238-0491','+81-54-238-0491')}</div><div class="contact-row"><span class="contact-label">E-mail</span>hirauchi.kenichi(@)shizuoka.ac.jp<br><span class="contact-note">${t('メール送信時は (@) を @ に置き換えてください。','Please replace (@) with @ when sending an email.')}</span></div></div></div><aside class="contact-card"><div class="contact-card-title">${t('アクセス案内','Getting here')}</div><p>${t('静岡キャンパスまでの交通案内やキャンパスマップについては、静岡大学の公式サイトをご覧ください。','For campus directions and maps, please visit the official Shizuoka University website.')}</p><a class="plain-external" href="https://www.shizuoka.ac.jp/access/index.html" target="_blank" rel="noopener">${t('静岡大学アクセス案内','Shizuoka University Access')} ↗</a></aside></div></main>`}
-const renderMap={home,research,members,profile,publications,news,contact};
+const renderMap={home,research,members,profile,fieldwork,publications,news,contact};
 function closeMenu(){
   document.querySelector('#primary-navigation')?.classList.remove('is-open');
   const toggle=document.querySelector('#menu-toggle');
@@ -135,6 +150,7 @@ function closeMenu(){
 function render(){
   if(page==='home')window.LAB_HOME_SLIDESHOW?.destroy();
   if(page==='research')window.LAB_RESEARCH_GALLERY?.destroy();
+  if(page==='fieldwork')window.LAB_FIELDWORK_GALLERIES?.destroy();
   document.documentElement.lang=lang;
   document.body.classList.toggle('lang-ja',lang==='ja');
   const metadata=window.LAB_PAGE_METADATA?.[page]?.[lang];
@@ -170,6 +186,7 @@ function render(){
   });
   if(page==='home')window.LAB_HOME_SLIDESHOW?.mount(document.querySelector('[data-home-slideshow]'));
   if(page==='research')window.LAB_RESEARCH_GALLERY?.mount();
+  if(page==='fieldwork')window.LAB_FIELDWORK_GALLERIES?.mount(document.querySelector('.fieldwork-records'));
 }
 function scrollToHash(){
   if(!location.hash)return;
